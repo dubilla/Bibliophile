@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2023_11_26_204200) do
+ActiveRecord::Schema[7.1].define(version: 2023_11_26_205851) do
   create_table "books", force: :cascade do |t|
     t.string "title"
     t.string "author"
@@ -23,6 +23,7 @@ ActiveRecord::Schema[7.1].define(version: 2023_11_26_204200) do
   create_table "books_users", id: false, force: :cascade do |t|
     t.integer "book_id", null: false
     t.integer "user_id", null: false
+    t.integer "reading_status", default: 0
     t.index ["book_id", "user_id"], name: "index_books_users_on_book_id_and_user_id"
     t.index ["user_id", "book_id"], name: "index_books_users_on_user_id_and_book_id"
   end
