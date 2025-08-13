@@ -1,84 +1,84 @@
 # Bibliophile
 
-Bibliophile is a web application that helps book lovers manage their personal library, track their reading progress, and discover new books. Built with Ruby on Rails and modern web technologies, it provides a seamless experience for organizing your book collection and sharing your reading journey.
+Bibliophile is a simple, work-in-progress personal library and reading tracker. It lets you catalog books, track reading status (queued, reading, finished), and is intended to integrate with OpenLibrary for metadata.
 
-## Features
+This repo is a Rails API with a Next.js frontend living in the `frontend/` directory.
 
-- Personal library management
-- Book tracking and reading progress
-- Integration with OpenLibrary for book information
-- User authentication and profiles
-- Modern, responsive interface
+## Architecture
+- Rails 7 API backend (Devise for auth, SQLite in dev)
+- Next.js 14 + Tailwind CSS frontend (`frontend/`)
+- Redis optional (prepared for Action Cable)
 
-## Prerequisites
-
+## Tech stack
 - Ruby 2.7.6
-- Rails 7.1.2
+- Rails 7.1.x
+- Node 18+ / npm
+- Next.js 14, React 18, Tailwind CSS 3
+- SQLite (dev) — consider Postgres for prod
+
+## Project structure
+- `app/`, `config/`, `db/`: Rails API
+- `frontend/`: Next.js app
+- `Procfile`: processes for Rails and frontend (dev convenience)
+- `Dockerfile`: container image for Rails app (backend only)
+
+## Getting started
+### Prerequisites
+- Ruby 2.7.6 and Bundler
+- Node 18+ and npm
 - SQLite3
-- Redis (for Action Cable)
+- Redis (optional; not required to start the app)
 
-## Installation
-
-1. Clone the repository:
-```bash
-git clone https://github.com/yourusername/bibliophile.git
-cd bibliophile
-```
-
-2. Install dependencies:
+### Backend (Rails)
 ```bash
 bundle install
+bin/rails db:create db:migrate
+bin/rails s # starts on http://localhost:3000
 ```
 
-3. Set up the database:
+### Frontend (Next.js)
 ```bash
-rails db:create db:migrate
+cd frontend
+npm install
+npm run dev -- -p 3001 # starts on http://localhost:3001
 ```
 
-4. Start the Redis server (required for Action Cable):
+Note: Rails and Next.js both default to port 3000. Run the frontend on 3001 in development to avoid conflicts.
+
+## API overview (WIP)
+- `GET /books` — List books as JSON
+  - Book fields: `title`, `author`, `number_of_pages`, `external_id`, timestamps
+- Reading status is modeled via a join table `books_users` with `reading_status` (queued|reading|finished). Endpoints for creating/updating reading lists are planned.
+
+## Environment
+- Devise is installed for authentication. API auth endpoints and frontend flows are pending.
+- If adding CORS, configure allowed origins for the frontend (e.g., http://localhost:3001).
+
+## Docker
+The provided `Dockerfile` builds and runs the Rails backend only.
+
+Build and run:
 ```bash
-redis-server
+docker build -t bibliophile-backend .
+docker run --rm -p 3000:3000 bibliophile-backend
 ```
 
-## Running the Application
+For a full-stack Docker dev setup, add a `docker-compose.yml` to orchestrate Rails, Redis, and the Next.js frontend (see TODO).
 
-1. Start the Rails server:
-```bash
-rails server
-```
-
-2. Visit `http://localhost:3000` in your browser
-
-## Development
-
-The application uses several key technologies:
-
-- **Ruby on Rails**: The main web framework
-- **Devise**: For user authentication
-- **Turbo & Stimulus**: For enhanced interactivity
-- **OpenLibrary**: For book information integration
-- **SQLite3**: For the database
-- **Redis**: For Action Cable
+## Development notes
+- Ruby version: ensure your local Ruby is 2.7.6 to match the `Gemfile`
+- The Rails model/controller naming currently needs cleanup (see TODO)
+- Consider adding `rack-cors` and API authentication before exposing endpoints publicly
 
 ## Testing
-
-To run the test suite:
+Rails tests (if present):
 ```bash
-rails test
+bin/rails test
 ```
 
-## Deployment
-
-The application includes a Dockerfile and Procfile for containerization and deployment. You can deploy it to any platform that supports Docker or Ruby on Rails applications.
-
 ## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+- Open issues for discussion
+- Create feature branches and submit PRs
 
 ## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT (add a `LICENSE` file)
